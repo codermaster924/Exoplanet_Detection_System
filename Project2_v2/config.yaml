@@ -1,0 +1,77 @@
+# =============================================================================
+# Central configuration for the exoplanet detection / classification pipeline
+# Every threshold here comes directly from the project spec so you only have
+# to tune one file instead of hunting through source code.
+# =============================================================================
+
+mission:
+  default: "TESS"          # "TESS" or "Kepler"
+  author: "SPOC"            # pipeline that produced the light curve
+  flux_column: "pdcsap_flux"
+  quality_bitmask: "hard"   # lightkurve quality bitmask: none/default/hard/hardest
+
+detrending:
+  method: "biweight"        # wotan method (Tukey's biweight M-estimator)
+  window_multiple_of_duration: 3.0   # window length = 3x expected transit duration
+  break_tolerance_days: 0.5
+
+detection:
+  period_min_days: 0.5
+  period_max_days: 20.0
+  sde_threshold: 7.0        # Signal Detection Efficiency -> TCE if exceeded
+  mes_threshold: 7.1        # Multiple Event Statistic   -> TCE if exceeded
+  oversampling_factor: 3
+  duration_grid_step: 1.05
+
+features:
+  global_view_bins: 201
+  local_view_bins: 61
+  local_view_half_width_in_durations: 2.0   # window = +/- 2x transit duration
+
+classification:
+  model_path: "models/rf_classifier.joblib"
+  scaler_path: "models/feature_scaler.joblib"
+  random_state: 42
+  n_estimators: 400
+  groupkfold_splits: 5
+  classes:
+    - "PLANET_CANDIDATE"
+    - "ECLIPSING_BINARY_ONTARGET"
+    - "BACKGROUND_BLEND"
+    - "STELLAR_VARIABILITY"
+    - "INSTRUMENTAL_FALSE_POSITIVE"
+    - "OTHER_UNKNOWN"
+
+bayesian_fit:
+  walkers: 32
+  burn_in_steps: 1000
+  production_steps: 3000
+  radius_ratio_min: 0.001
+  radius_ratio_max: 0.5
+
+validation:
+  fpp_thresholds:
+    validated_planet: 0.015   # < 1.5%
+    possible_planet: 0.50     # 1.5% - 50%
+    false_positive: 0.70      # > 70%
+  nfpp_thresholds:
+    validated_planet: 0.001   # < 0.1%
+    false_positive: 0.10      # > 10%
+
+paths:
+  data_dir: "data"
+  models_dir: "models"
+  outputs_dir: "outputs"
+
+# Single-transit detection (matched-filter scan alongside TLS)  [NEW]
+# Runs on every target. Produces its own confidence tier and recommendation.
+single_transit:
+  snr_threshold: 8.0          # hard minimum SNR to keep a candidate dip
+  min_depth_ppm: 200.0        # shallowest acceptable dip
+  max_depth_ppm: 15000.0      # deeper => likely eclipsing binary
+  duration_grid_hrs:          # box-template durations to sweep
+    - 3.0
+    - 5.0
+    - 7.0
+    - 9.0
+    - 12.0

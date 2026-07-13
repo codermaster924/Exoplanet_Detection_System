@@ -1,0 +1,36 @@
+# Core scientific stack
+numpy
+scipy
+pandas
+matplotlib
+astropy
+
+# Machine learning
+scikit-learn
+joblib
+
+# Config / utils
+pyyaml
+tqdm
+
+# Data acquisition + detrending + detection
+lightkurve
+wotan
+transitleastsquares
+
+# Bayesian fitting (forward model + MCMC sampler)
+batman-package
+emcee
+corner
+
+# Statistical validation (FPP / NFPP)
+# NOTE: triceratops depends on `pytransit`, whose own published version pin
+# (pytransit==2.2) breaks on numpy>=1.24 and Python>=3.10 (it imports the
+# long-removed `numpy.int` alias). Pinning a newer pytransit fixes this --
+# verified working together in a clean install.
+setuptools<81
+pytransit==2.7.1
+triceratops
+
+# Dev/testing (optional, only needed for tests/)
+pytest
